@@ -1,0 +1,82 @@
+---
+title: "Intervenção 3: plano inclinado entre Politécnica e Ondina"
+author: "Gabriel Cury"
+date: today
+lang: pt-BR
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    theme: cosmo
+    embed-resources: true
+    smooth-scroll: true
+    fig-align: center
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+# Contexto, objetivo e intervenção
+
+A circulação entre a Escola Politécnica e as unidades da Ondina é um deslocamento interno relevante para a UFBA. A escadaria da Escola Politécnica é muito utilizada para efetuar esse deslocamento. No entanto, ela apresenta dificuldades de deslocamento e acessibilidade, sendo uma reclamação frequente. 
+
+![Escadaria Poli-Ondina](../../figures/escadaria_poli_ondina.png){#escadaria-poli-ondina fig-cap="Escadaria que conecta a Escola Politécnica com outras unidades da Ondina." width="100%"}
+
+Esta análise examina uma alternativa de transporte vertical e de conexão entre esses setores: a implantação simulada de um plano inclinado com dois terminais, um na Politécnica e outro em Ondina.
+
+O objetivo é avaliar se a inclusão do plano inclinado altera a acessibilidade potencial entre as unidades universitárias representadas no modelo e os tempos de viagem de alguns pares de destinos. A comparação considera a rede atual como referência e a rede de intervenção com o serviço do plano inclinado acrescentado.
+
+O GTFS da intervenção representa uma cabine única, que alterna os sentidos, e um tempo de percurso de 51 segundos por sentido. O serviço opera de segunda a sexta-feira, das 6h30 às 22h40, e aos sábados, das 6h30 às 15h. Foi adotada uma permanência operacional de 30 segundos em cada terminal para representar desembarque, embarque, fechamento e reversão. Com essa hipótese, o intervalo entre partidas no mesmo sentido é de 162 segundos (2 minutos e 42 segundos), correspondente a duas viagens de 51 segundos e duas permanências de 30 segundos.
+
+Essa viagem foi calculada com base na forma como o Plano Inclinado Gonçalves opera. A sua extensão é de aproximadamente 70m. Considerando que a escadaria da Escola Politécnica possui aproximadamente 120m e que o Plano Inclinado Gonçalves faz o seu trajeto em menos de 1 min, em torno de 30s, proporcionalmente o Plano Inclinado Poli-Ondina faria o seu percurso em 51s.
+
+Esses tempos constituem um cenário de planejamento, e não medições de uma operação existente. A simulação avalia a consequência de incluir esse serviço no GTFS; não estima demanda, capacidade de embarque, custo, confiabilidade ou viabilidade de engenharia da implantação.
+
+![Idealização Plano Inclinado Poli-Ondina](../../figures/shape_plano_inclinado_poli-ondina.png){#idealização-plano-inclinado-poli-ondina fig-cap="Idealização do Plano Inclinado Poli-Ondina. O shape em vermelho por cima da escadaria da poli representa o trajeto realizado pelo meio de transporte." width="100%"}
+
+# Preparação
+
+O cenário de referência utiliza o GTFS atual do projeto. Na intervenção, esse serviço é mantido e acrescenta-se o GTFS do plano inclinado. Os dois cenários usam a mesma rede viária, o mesmo dado de elevação e o mesmo conjunto de edificações, de modo que a comparação isola a alteração de oferta de transporte representada pelo novo serviço.
+
+As edificações são lidas dos GeoPackages configurados no script de análise. Para cada polígono, o procedimento calcula um ponto interno à superfície, transforma as coordenadas para WGS84 e associa um identificador estável à unidade. Os nomes das unidades precisam estar padronizados nos dois cenários; assim, cada origem e destino corresponde à mesma edificação na comparação.
+
+O GTFS do plano inclinado contém duas paradas — Politécnica e Ondina —, viagens nos dois sentidos, os horários de funcionamento e um calendário válido de 1º de janeiro a 31 de dezembro de 2026. O arquivo também inclui o shape do trajeto. As análises foram calculadas para uma partida em 13 de outubro de 2026, data incluída no período de validade do feed.
+
+# Método de análise
+
+As matrizes de tempo são calculadas com o pacote `r5r`, sobre a rede multimodal formada pela rede viária e pelos feeds GTFS de cada cenário. São considerados caminhada e transporte público (`WALK` e `TRANSIT`), com no máximo uma viagem de transporte público (`max_rides = 1`). Portanto, o modelo não inclui itinerários que dependam de duas viagens de transporte, embora permita viagens realizadas somente a pé.
+
+Para a acessibilidade, a simulação considera partidas entre 8h50 e 9h50 de 13 de outubro de 2026. O indicador de cada unidade de origem é a proporção de **outras unidades** alcançáveis em até 15 ou 30 minutos, usando a mediana dos tempos de partida na janela. A própria unidade de origem é excluída do denominador, e todas as unidades de destino têm o mesmo peso, independentemente de área construída ou quantidade de usuários.
+
+Também são examinados seis fluxos direcionais entre pontos representativos de Ondina, Engenharia, Canela e Arquitetura. PAF I representa Ondina; Escola Politécnica, Engenharia; PAC, Canela; e a Faculdade de Arquitetura e Urbanismo, Arquitetura. Para esses pares, utiliza-se a matriz expandida de tempo de viagem e a mediana do tempo total por partida, com duração máxima de 120 minutos e até uma viagem de transporte público. Esse indicador inclui caminhada e espera, além do tempo a bordo.
+
+# Resultados
+
+## Acessibilidade em até 15 minutos
+
+![Acessibilidade potencial em até 15 minutos, comparando a rede atual e a intervenção.](../../figures/i3-plano_inclinado_acessibilidade_15min.png){#fig-i3-acessibilidade-15 fig-cap="Percentual de outras unidades alcançáveis em até 15 minutos. Pontos próximos ou sobrepostos indicam valores semelhantes entre os cenários." width="100%"}
+
+No limite de 15 minutos, os pontos dos cenários permanecem próximos ou sobrepostos para a maior parte das origens. Há algumas variações positivas pequenas, mas o padrão geral não indica uma ampliação ampla do conjunto de destinos alcançáveis nesse horizonte. O resultado sugere que, para viagens muito curtas, a caminhada até os terminais, a espera pelo serviço e a posição das unidades em relação às estações continuam sendo componentes importantes do tempo total.
+
+## Acessibilidade em até 30 minutos
+
+![Acessibilidade potencial em até 30 minutos, comparando a rede atual e a intervenção.](../../figures/i3-plano_inclinado_acessibilidade_30min.png){#fig-i3-acessibilidade-30 fig-cap="Percentual de outras unidades alcançáveis em até 30 minutos. O deslocamento dos pontos para a direita indica aumento em relação ao cenário atual." width="100%"}
+
+No horizonte de 30 minutos, a separação entre os cenários é mais perceptível. Em várias origens, o ponto da intervenção se desloca para a direita, indicando aumento do percentual de unidades alcançáveis dentro do limite. Da Faculdade de Comunicação até a Escola Politécnica, usando a escadaria, levaria aproximadamente 13.6 min. No entanto, com a implementação do plano inclinado, essa viagem passou a levar em torno de 11 min em alguns cortes de tempo. Em outras viagens, os valores permanecem próximos. Assim, o ganho modelado aparece principalmente quando há mais tempo disponível para combinar acesso a pé, espera e deslocamento pelo plano inclinado.
+
+Esse resultado é coerente com a função de ligação entre dois setores: a inclusão do serviço pode tornar destinos adicionais alcançáveis para algumas origens, embora não produza a mesma variação em todas as unidades. O indicador mede conectividade potencial entre pontos representativos.
+
+## Tempos totais nos fluxos selecionados
+
+![Medianas dos tempos totais nos fluxos direcionais selecionados.](../../figures/i3-plano_inclinado_tempo_total.png){#fig-i3-tempo-total fig-cap="Tempo total estimado por fluxo, incluindo caminhada, espera e transporte público. A ausência de ponto indica que não houve viagem elegível sob os parâmetros da análise." width="100%"}
+
+Nos fluxos com estimativas disponíveis, os tempos totais dos dois cenários são próximos, com pequenas melhoras entre ondina-engenharia e ondina-canela. Isso indica que a inclusão do plano inclinado não reduz de maneira uniforme o tempo de viagem entre todos os pares selecionados. O efeito depende da posição relativa dos terminais e dos destinos, do acesso a pé e da oportunidade de partida dentro da janela simulada.
+
+## Síntese e limites de interpretação
+
+Em conjunto, as figuras apontam para efeitos mais evidentes na acessibilidade de até 30 minutos do que no corte de 15 minutos, enquanto os tempos totais dos fluxos selecionados mudam pouco. A intervenção, portanto, parece ampliar algumas possibilidades de conexão no campus sem necessariamente reduzir o tempo de todos os deslocamentos avaliados. Além disso, é possível elencar outros benefícios diretos de implementar um plano inclinado no lugar de usar uma escadaria longa: permite uma melhor acessibilidade para pessoas com mobilidade reduzida; traz maior agilidade e conforto para as pessoas, ocasionando menor desgaste físico e é mais seguro, pois reduz os riscos de quedas e outros acidentes, especialmente em dias chuvosos.
+
+Por fim, os resultados são exploratórios e condicionados ao horário simulado, ao intervalo operacional assumido, aos pontos usados para representar as edificações e à configuração da rede. A análise usa uma data e uma janela de partidas de 60 minutos, admite no máximo uma viagem de transporte público e não incorpora demanda observada, lotação, capacidade da cabine, regularidade operacional, tempos medidos em campo ou acessibilidade física dos acessos. Uma avaliação de implantação deve complementar esta simulação com dados operacionais e validação dos terminais, do trajeto e do tempo de embarque e reversão.
+
